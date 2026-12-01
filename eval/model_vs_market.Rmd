@@ -1,0 +1,313 @@
+---
+title: "Model vs. Market"
+subtitle: "Game-by-game evaluation of the Predictions model"
+date: 'Run: `r format(Sys.time(), "%Y-%m-%d %H:%M %Z")`'
+output:
+  html_document:
+    theme: cosmo
+    toc: true
+    fig_width: 9
+    fig_height: 5.5
+---
+
+<!--
+Not part of the website. Render from the project root with
+  Rscript -e 'rmarkdown::render("eval/model_vs_market.Rmd")'
+(plain render() is right here: this file is outside the site). The HTML is
+gitignored. Odds come from eval/data/market_odds_<season>.csv, which the
+fetch-odds workflow appends to daily.
+-->
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+knitr::opts_knit$set(root.dir = normalizePath(".."))
+```
+
+```{r libraries}
+source("R/helpers.R")
+source("R/load_pbp.R")
+source("R/sim_model.R")
+library(gt)
+library(scales)
+```
+
+```{r data}
+pbp_full <- load_regular_pbp(keep_shootouts = TRUE)
+sched <- load_nhl_schedule(nhl_season) %>% filter(game_type == "R")
+if (nrow(sched) == 0) stop("load_nhl_schedule(", nhl_season, ") returned no rows.")
+games_per_team <- 2 * nrow(sched) / n_distinct(sched$home_team_abbr)
+
+preseason <- read_preseason()
+teams <- sort(unique(sched$home_team_abbr))
+results_all <- game_results(sched, pbp_full)
+shots_all <- build_shots(filter(pbp_full, period_type != "SHOOTOUT"))
+```
+
+```{r model-probs}
+# The model's pre-game home win probability for every game, as it stood the
+# morning of game day: ratings, scoring environment and tie share all come
+# from games before that date only (no lookahead).
+game_days <- sched %>% distinct(d = as.Date(game_date)) %>% arrange(d) %>% pull(d)
+game_days <- game_days[game_days <= max(Sys.Date(), max(results_all$game_date)) + 1]
+
+model_probs <- map_dfr(game_days, function(D) {
+  res <- filter(results_all, game_date < D)
+  shots <- filter(shots_all, game_id %in% res$game_id)
+  rt <- team_ratings(res, shots, preseason, teams, games_per_team)
+  env <- league_env(res)
+  r <- set_names(rt$rating, rt$team)
+  remaining <- filter(sched, !game_id %in% res$game_id)
+  q <- tie_share(r[remaining$home_team_abbr] - r[remaining$away_team_abbr], env)
+  sched %>%
+    filter(as.Date(game_date) == D) %>%
+    transmute(game_id, game_date = D, home = home_team_abbr, away = away_team_abbr,
+              model_p = game_win_prob(r[home] - r[away], env, q))
+})
+
+scored <- model_probs %>%
+  inner_join(select(results_all, game_id, hs, as, end), by = "game_id") %>%
+  mutate(home_win = as.integer(hs > as))
+```
+
+```{r market-probs}
+# American odds -> implied probability -> de-vig per book (scale both sides
+# to sum to 1) -> mean across books. Probabilities are averaged, not odds.
+# NHL_ODDS_PATH overrides the file (used to test the report on sample odds).
+odds_path <- Sys.getenv("NHL_ODDS_PATH", glue("eval/data/market_odds_{nhl_season}.csv"))
+odds_raw <- if (file.exists(odds_path)) {
+  read_csv(odds_path, show_col_types = FALSE)
+} else tibble()
+
+implied <- function(a) ifelse(a < 0, -a / (-a + 100), 100 / (a + 100))
+
+# Team names as the Odds API writes them ("Montréal Canadiens") vs
+# nhl_teams.csv: compare without accents, punctuation or case.
+norm_name <- function(x) {
+  x <- iconv(x, from = "UTF-8", to = "ASCII//TRANSLIT")
+  gsub("[^a-z]", "", tolower(x))
+}
+name_to_abbr <- set_names(nhl_teams$team_abbr, norm_name(nhl_teams$team_name))
+
+market <- if (nrow(odds_raw) == 0) tibble() else odds_raw %>%
+  mutate(snapshot = as.POSIXct(snapshot_utc, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+         start = as.POSIXct(commence_time, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")) %>%
+  filter(snapshot < start) %>%
+  # Latest pre-game snapshot per game.
+  group_by(event_id) %>% filter(snapshot == max(snapshot)) %>% ungroup() %>%
+  mutate(ph = implied(home_price), pa = implied(away_price),
+         vig = ph + pa - 1,
+         p_home = ph / (ph + pa)) %>%
+  group_by(event_id, start, home_team, away_team, snapshot) %>%
+  summarise(market_p = mean(p_home), n_books = n(),
+            book_range = max(p_home) - min(p_home), vig = mean(vig),
+            .groups = "drop") %>%
+  mutate(home = unname(name_to_abbr[norm_name(home_team)]),
+         away = unname(name_to_abbr[norm_name(away_team)]),
+         # The NHL schedule's game_date is the local date, which matches the
+         # Eastern date for North American games.
+         game_date = as.Date(format(start, tz = "America/New_York")))
+
+if (nrow(market) > 0) {
+  unmatched_names <- unique(c(market$home_team[is.na(market$home)],
+                              market$away_team[is.na(market$away)]))
+  if (length(unmatched_names) > 0)
+    stop("Odds API team names not in nhl_teams.csv: ", paste(unmatched_names, collapse = ", "))
+
+  # Only games already played can be scored (odds also cover the next few days).
+  market <- market %>%
+    filter(game_date <= max(results_all$game_date)) %>%
+    left_join(select(model_probs, game_id, game_date, home, away),
+              by = c("game_date", "home", "away"))
+  # Fall back to +/- 1 day for games whose Eastern date differs (e.g. overseas).
+  miss <- is.na(market$game_id)
+  if (any(miss)) {
+    alt <- market[miss, ] %>% select(-game_id) %>%
+      inner_join(select(model_probs, game_id, gd = game_date, home, away),
+                 by = c("home", "away"), relationship = "many-to-many") %>%
+      filter(abs(gd - game_date) <= 1) %>%
+      distinct(event_id, .keep_all = TRUE)
+    market$game_id[miss] <- alt$game_id[match(market$event_id[miss], alt$event_id)]
+  }
+  if (any(is.na(market$game_id)))
+    stop("Odds for ", sum(is.na(market$game_id)), " game(s) don't match the NHL schedule.")
+}
+```
+
+```{r scoring-fns}
+brier <- function(p, y) mean((p - y)^2)
+logloss <- function(p, y) {
+  p <- pmin(pmax(p, 1e-6), 1 - 1e-6)
+  -mean(y * log(p) + (1 - y) * log(1 - p))
+}
+score_row <- function(label, p, y) {
+  tibble(Forecast = label, Games = length(y), `Brier` = brier(p, y),
+         `Log loss` = logloss(p, y),
+         `Accuracy` = mean((p > 0.5) == (y == 1)))
+}
+fmt_scores <- function(df) {
+  gt(df) %>%
+    fmt_number(c(Brier, `Log loss`), decimals = 4) %>%
+    fmt_percent(Accuracy, decimals = 1) %>%
+    gt_theme_538_lite()
+}
+gt_theme_538_lite <- function(x) {
+  x %>% opt_table_font(font = list(gt::google_font("Outfit"), default_fonts())) %>%
+    tab_options(table.font.size = 14, column_labels.font.weight = "bold")
+}
+```
+
+## How to read this
+
+Each game gets a home-win probability *p* (overtime and shootouts included, the same event as a moneyline). The outcome *y* is 1 if the home team won.
+
+- **Brier score:** the mean of (*p* − *y*)². Lower is better. A 50/50 guess on every game scores 0.25.
+- **Log loss:** −mean[*y* log *p* + (1 − *y*) log(1 − *p*)]. Lower is better. A 50/50 guess scores 0.693. Confident misses are punished much harder than under Brier.
+- **Model:** the Predictions model as it stood the morning of each game, using only games already played. It's re-run from the current code, so a model change can be tested against past games by re-rendering.
+- **Market:** the late-morning moneylines from every US sportsbook in the Odds API feed. Each book's odds are de-vigged (both sides scaled to sum to 100%), then averaged across books.
+
+The market knows about starting goalies, injuries and lineup news, and the model doesn't. Matching it would be a strong result. Separating a real gap from noise takes a few hundred games.
+
+## 1. Model vs. results, season to date
+
+```{r season-scores}
+home_rate <- mean(scored$home_win)
+bind_rows(
+  score_row("Model", scored$model_p, scored$home_win),
+  score_row(glue("Home team always ({percent(home_rate, 0.1)})"), rep(home_rate, nrow(scored)), scored$home_win),
+  score_row("Coin flip (50%)", rep(0.5, nrow(scored)), scored$home_win)
+) %>%
+  fmt_scores() %>%
+  tab_header(title = md(glue("**{season_label} regular season, {nrow(scored)} games**")),
+             subtitle = glue("{format(min(scored$game_date), '%b %e')} to {format(max(scored$game_date), '%b %e, %Y')}")) %>%
+  tab_source_note("The 'home team always' rate uses the full-season home win rate, which the model couldn't have known in advance, so it's a slightly generous baseline.")
+```
+
+### Calibration
+
+When the model says 60%, does the home team win about 60% of the time? Points on the diagonal are well calibrated. Bins with few games are noisy.
+
+```{r calibration}
+calib <- scored %>%
+  mutate(bin = cut(model_p, breaks = seq(0, 1, 0.05), include.lowest = TRUE)) %>%
+  group_by(bin) %>%
+  summarise(p = mean(model_p), actual = mean(home_win), n = n(),
+            se = sqrt(actual * (1 - actual) / n), .groups = "drop")
+
+ggplot(calib, aes(p, actual)) +
+  geom_abline(slope = 1, intercept = 0, color = "grey60", linetype = "dashed") +
+  geom_errorbar(aes(ymin = pmax(actual - 1.96 * se, 0), ymax = pmin(actual + 1.96 * se, 1)),
+                width = 0, color = "grey60") +
+  geom_point(aes(size = n), color = "#2b7bb9") +
+  scale_x_continuous(labels = percent_format(1), limits = c(0.15, 0.85)) +
+  scale_y_continuous(labels = percent_format(1), limits = c(0, 1)) +
+  labs(x = "Model home win probability (binned)", y = "Actual home win rate",
+       size = "Games", title = "Model calibration",
+       subtitle = glue("{nrow(scored)} games | bars = 95% interval")) +
+  theme_custom()
+```
+
+## 2. Model vs. market
+
+```{r market-section, results = "asis"}
+both <- if (nrow(market) > 0) {
+  market %>%
+    select(game_id, market_p, n_books, book_range, vig) %>%
+    inner_join(scored, by = "game_id")
+} else tibble()
+
+if (nrow(both) == 0) {
+  cat("No completed games with market odds yet. The fetch-odds workflow saves odds once a day, and games appear here after they've been played.\n\n")
+} else if (nrow(both) < 100) {
+  cat(glue("**Small sample: {nrow(both)} games.** Treat these numbers as early and noisy. A few hundred games are needed to tell the two forecasts apart.\n\n"))
+}
+```
+
+```{r market-scores}
+if (nrow(both) > 0) {
+  bind_rows(
+    score_row("Model", both$model_p, both$home_win),
+    score_row("Market (de-vigged, avg. of books)", both$market_p, both$home_win)
+  ) %>%
+    fmt_scores() %>%
+    tab_header(title = md(glue("**Same {nrow(both)} games**")),
+               subtitle = glue("Average {round(mean(both$n_books), 1)} books per game | average vig {percent(mean(both$vig), 0.1)}"))
+}
+```
+
+```{r bootstrap, results = "asis"}
+if (nrow(both) >= 10) {
+  # Paired bootstrap of the per-game log-loss difference (model - market):
+  # resample games, keep each game's two forecasts together.
+  ll_game <- function(p, y) { p <- pmin(pmax(p, 1e-6), 1 - 1e-6); -(y * log(p) + (1 - y) * log(1 - p)) }
+  diff <- ll_game(both$model_p, both$home_win) - ll_game(both$market_p, both$home_win)
+  set.seed(1)
+  boots <- replicate(5000, mean(sample(diff, replace = TRUE)))
+  ci <- quantile(boots, c(0.025, 0.975))
+  verdict <- if (ci[2] < 0) "the model is doing **better** than the market, and the interval excludes zero" else
+    if (ci[1] > 0) "the market is doing **better** than the model, and the interval excludes zero" else
+    "the interval includes zero, so the two **can't yet be told apart**"
+  cat(glue("**Log-loss difference (model − market): {sprintf('%+.4f', mean(diff))}** per game, 95% interval {sprintf('%+.4f', ci[1])} to {sprintf('%+.4f', ci[2])}. Negative means the model is better. Right now, {verdict}.\n\n"))
+}
+```
+
+```{r market-scatter}
+if (nrow(both) > 0) {
+  ggplot(both, aes(market_p, model_p)) +
+    geom_abline(slope = 1, intercept = 0, color = "grey60", linetype = "dashed") +
+    geom_point(aes(color = factor(home_win, labels = c("Away won", "Home won"))), alpha = 0.7, size = 2.2) +
+    scale_color_manual(values = c("#d73027", "#2b7bb9")) +
+    scale_x_continuous(labels = percent_format(1)) +
+    scale_y_continuous(labels = percent_format(1)) +
+    coord_equal() +
+    labs(x = "Market home win probability", y = "Model home win probability", color = NULL,
+         title = "Model vs. market, game by game",
+         subtitle = "Above the line = model likes the home team more than the market") +
+    theme_custom()
+}
+```
+
+### Biggest disagreements
+
+```{r disagreements}
+if (nrow(both) > 0) {
+  both %>%
+    mutate(gap = model_p - market_p,
+           matchup = glue("{away} @ {home}"),
+           result = glue("{away} {as} – {hs} {home}{if_else(end == 'REG', '', paste0(' (', end, ')'))}")) %>%
+    arrange(desc(abs(gap))) %>%
+    head(15) %>%
+    transmute(Date = game_date, Game = matchup, `Model` = model_p, `Market` = market_p,
+              `Gap` = gap, Books = n_books, Result = result) %>%
+    gt() %>%
+    fmt_percent(c(Model, Market), decimals = 1) %>%
+    fmt_number(Gap, decimals = 3, force_sign = TRUE) %>%
+    tab_header(title = md("**Where the model and market disagree most**"),
+               subtitle = "Home win probability; Gap = model − market") %>%
+    gt_theme_538_lite()
+}
+```
+
+## 3. Week by week
+
+```{r weekly}
+weekly <- scored %>%
+  mutate(week = floor_date(game_date, "week", week_start = 1)) %>%
+  left_join(if (nrow(both) > 0) select(both, game_id, market_p) else tibble(game_id = integer(), market_p = numeric()),
+            by = "game_id") %>%
+  group_by(week) %>%
+  summarise(Model = logloss(model_p, home_win),
+            Market = if (all(is.na(market_p))) NA_real_ else
+              logloss(market_p[!is.na(market_p)], home_win[!is.na(market_p)]),
+            `Coin flip` = log(2), n = n(), .groups = "drop") %>%
+  pivot_longer(c(Model, Market, `Coin flip`), names_to = "Forecast", values_to = "ll") %>%
+  filter(!is.na(ll))
+
+ggplot(weekly, aes(week, ll, color = Forecast)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_color_manual(values = c(Model = "#2b7bb9", Market = "#d73027", `Coin flip` = "grey60")) +
+  labs(x = "Week of", y = "Log loss (lower is better)", color = NULL,
+       title = "Log loss by week",
+       subtitle = "Market shown only for games with saved odds") +
+  theme_custom()
+```

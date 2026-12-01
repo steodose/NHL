@@ -119,6 +119,44 @@ p_home_win <- function(lh, la, p_ot) {
 
 ot_home_prob <- function(edge, k = sim_const) pmin(pmax(0.5 + k$ot_tilt * edge, 0.3), 0.7)
 
+# Share q of one-goal regulation results that simulate_season() turns into
+# ties, so the overall OT rate across a set of games (rating gaps d = home -
+# away) matches env$ot_rate. Independent Poisson goals give ~17% ties vs the
+# NHL's ~23%.
+tie_share <- function(d, env) {
+  lh <- pmax(env$base + d / 2 + env$hia / 2, 0.5)
+  la <- pmax(env$base - d / 2 - env$hia / 2, 0.5)
+  p0 <- p1 <- 0
+  for (g in 0:20) {
+    p0 <- p0 + mean(dpois(g, lh) * dpois(g, la))
+    p1 <- p1 + mean(dpois(g, lh) * dpois(g + 1, la) + dpois(g + 1, lh) * dpois(g, la))
+  }
+  min(max((env$ot_rate - p0) / p1, 0), 1)
+}
+
+# Home win probability (OT/SO included) for games with rating gaps d, in
+# closed form under simulate_season()'s rules but at the mean ratings (the
+# simulation also draws team strength around them, so its probabilities sit
+# slightly closer to 50%). q: tie share from tie_share(), computed over the
+# same remaining schedule the simulation would use. For eval/: no Monte Carlo
+# noise in Brier or log loss.
+game_win_prob <- function(d, env, q, k = sim_const) {
+  lh <- pmax(env$base + d / 2 + env$hia / 2, 0.5)
+  la <- pmax(env$base - d / 2 - env$hia / 2, 0.5)
+  p_ot <- ot_home_prob(d + env$hia, k)
+  win2 <- win1 <- tie0 <- lose1 <- 0
+  for (g in 0:20) {
+    pa <- dpois(g, la)
+    tie0  <- tie0  + pa * dpois(g, lh)
+    win1  <- win1  + pa * dpois(g + 1, lh)
+    lose1 <- lose1 + dpois(g, lh) * dpois(g + 1, la)
+    win2  <- win2  + pa * ppois(g + 1, lh, lower.tail = FALSE)
+  }
+  # Win by 2+, or by 1 and not converted; ties and converted one-goal games
+  # go to OT/SO.
+  win2 + win1 * (1 - q) + (tie0 + q * (win1 + lose1)) * p_ot
+}
+
 # The simulation. standings: from standings_from_results(). remaining: the
 # unplayed regular-season games (home, away). ratings: from team_ratings().
 # divisions: team, division, conference.
@@ -148,15 +186,7 @@ simulate_season <- function(standings, remaining, ratings, divisions, env,
     # Independent Poisson goals produce too few ties (about 17% vs the NHL's
     # ~23%: late empty-net goals and score effects pull margins apart). Turn
     # a share q of one-goal games into ties so the OT rate matches.
-    d0 <- rt$rating[h] - rt$rating[a]
-    lh0 <- pmax(env$base + d0 / 2 + env$hia / 2, 0.5)
-    la0 <- pmax(env$base - d0 / 2 - env$hia / 2, 0.5)
-    p0 <- p1 <- 0
-    for (g in 0:20) {
-      p0 <- p0 + mean(dpois(g, lh0) * dpois(g, la0))
-      p1 <- p1 + mean(dpois(g, lh0) * dpois(g + 1, la0) + dpois(g + 1, lh0) * dpois(g, la0))
-    }
-    q <- min(max((env$ot_rate - p0) / p1, 0), 1)
+    q <- tie_share(rt$rating[h] - rt$rating[a], env)
 
     for (j in seq_len(G)) {
       d <- R[, h[j]] - R[, a[j]]

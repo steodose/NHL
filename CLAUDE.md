@@ -97,6 +97,29 @@ nflseedR is NFL-only, so the simulation is our own. Constants are in `sim_const`
   package: it commits a 3.6 MB plotly.js into `site_libs/`. Charts in hidden
   tabs are drawn on the Bootstrap `shown.bs.tab` event.
 
+## Model vs. market evaluation (`eval/`, not part of the site)
+
+- `.github/workflows/fetch-odds.yml` runs `eval/fetch_odds.R` daily at 16:00
+  UTC: one Odds API call (`oddsapiR::toa_sports_odds`, `icehockey_nhl`, h2h,
+  region us, **American** odds) = 1 credit, every US book. Free tier is 500
+  credits/month and has **no historical odds**; don't add calls casually.
+  Key: repo secret `ODDS_API_KEY` (locally, `ODDS_API_KEY` in the
+  environment). Raw lines are appended to `eval/data/market_odds_<season>.csv`
+  with a fixed column order (appends write no header). Games already started
+  at snapshot time are dropped (in-play odds).
+- `eval/model_vs_market.Rmd` renders with plain
+  `rmarkdown::render("eval/model_vs_market.Rmd")` (outside the site; HTML is
+  gitignored). It re-runs the model as of each game morning (no lookahead)
+  with `game_win_prob()`, the closed form of `simulate_season()`'s game rules
+  (shared `tie_share()`), then scores Brier / log loss vs. results, baselines
+  and the market. Market = per-book de-vig (implied probs scaled to sum to 1),
+  then the mean across books. Odds API names ("Montréal Canadiens") are
+  matched to `nhl_teams.csv` with accents and punctuation stripped; unmatched
+  names or games stop the render. `NHL_ODDS_PATH` points it at a test file.
+- Because the model is re-run from code, this report is the harness for
+  testing model changes (e.g. the open xG-to-goals idea above): change
+  `sim_const`/`team_ratings()`, re-render, compare log loss.
+
 ## Styling
 
 Charts and gt/reactable tables use **Outfit** (loaded via `header.html`, installed in CI); page text keeps the cosmo theme font, as on the NFL site.

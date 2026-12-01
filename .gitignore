@@ -19,3 +19,6 @@
 # off GitHub Pages: the scheduled refresh commits with `git add -A`, which
 # respects this file.
 CLAUDE.html
+
+# Model-vs-market report (eval/model_vs_market.Rmd): local output, not site content.
+eval/*.html
