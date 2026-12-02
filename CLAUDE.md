@@ -99,8 +99,8 @@ nflseedR is NFL-only, so the simulation is our own. Constants are in `sim_const`
 
 ## Model vs. market evaluation (`eval/`, not part of the site)
 
-- `.github/workflows/fetch-odds.yml` runs `eval/fetch_odds.R` daily at 16:00
-  UTC: one Odds API call (`oddsapiR::toa_sports_odds`, `icehockey_nhl`, h2h,
+- `.github/workflows/fetch-odds.yml` runs `eval/fetch_odds.R` daily at 16:23
+  UTC (18:53 backup): one Odds API call (`oddsapiR::toa_sports_odds`, `icehockey_nhl`, h2h,
   region us, **American** odds) = 1 credit, every US book. Free tier is 500
   credits/month and has **no historical odds**; don't add calls casually.
   Key: repo secret `ODDS_API_KEY` (locally, `ODDS_API_KEY` in the
@@ -136,7 +136,12 @@ host comparison: NHL Scores is on the same host (`steodose.github.io`).
 
 ## CI
 
-`.github/workflows/refresh-site.yml` renders and commits daily at 11:00 UTC.
+`.github/workflows/refresh-site.yml` renders and commits daily at 11:17 UTC,
+with backup slots at 14:47 and 18:17. GitHub's scheduled runs are
+best-effort (in Nov 2026 the 11:00 slot ran 8-13 h late, and on Dec 1 it was
+dropped), so a `check` job lets a backup run only if no "Auto refresh site"
+commit exists since today's 08:00 UTC. Keep cron minutes off :00.
+`fetch-odds.yml` does the same (16:23 plus an 18:53 backup, cutoff 12:00 UTC).
 Packages install with `dependencies: '"hard"'`, so lazily loaded packages must
 be listed explicitly (currently svglite, crosstalk, progressr, xgboost,
 chromote). After adding code, diff `loadedNamespaces()` after a render against

@@ -4,15 +4,22 @@ name: Fetch NHL odds
 # feed) to eval/data/market_odds_<season>.csv, for the model-vs-market report
 # (eval/model_vs_market.Rmd). Not part of the website; no render here.
 #
-# Schedule: 16:00 UTC = 11:00 ET in winter / noon in summer, before every puck
-# drop including weekend matinees. One call = 1 credit; the free tier has 500
-# a month, so this uses about 30.
+# Schedule: 16:23 UTC = 11:23 ET in winter / 12:23 in summer, before every
+# puck drop including most weekend matinees. One call = 1 credit; the free
+# tier has 500 a month, so this uses about 30.
+#
+# GitHub runs scheduled workflows best-effort (late or dropped, worst at the
+# top of the hour), so there is a backup slot at 18:53 UTC. The `check` job
+# skips a scheduled run if a snapshot was already committed after 12:00 UTC
+# today, so the backup only spends a credit when the first slot never ran.
+# Manual runs always fetch.
 #
 # Needs the repository secret ODDS_API_KEY (Settings > Secrets and variables >
 # Actions).
 on:
   schedule:
-    - cron: '0 16 * * *'
+    - cron: '23 16 * * *'
+    - cron: '53 18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -23,7 +30,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.guard.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Already fetched today?
+        id: guard
+        run: |
+          set -euo pipefail
+          git fetch -q origin master
+          cutoff=$(date -u -d "$(date -u +%F) 12:00" +%s)
+          last=$(git log origin/master --grep='^Odds snapshot' -1 --format=%ct)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -n "$last" ] && [ "$last" -ge "$cutoff" ]; then
+            echo "Odds already saved today ($(date -u -d @"$last")) - skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
   fetch:
+    needs: check
+    if: needs.check.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

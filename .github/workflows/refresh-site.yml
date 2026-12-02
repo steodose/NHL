@@ -3,13 +3,20 @@ name: Refresh site
 # Renders the R Markdown site and commits the output back to master, which is
 # what GitHub Pages serves (Settings > Pages: master, / root).
 #
-# Schedule: daily at 11:00 UTC (03:00 PST / 04:00 PDT). The sportsdataverse
-# NHL releases (play-by-play, schedules) update around 08:00 UTC, so this
-# picks up every finished game from the night before. A single daily slot
-# needs no DST gate - it lands in the early-morning Pacific window year-round.
+# Schedule: 11:17 UTC (03:17 PST / 04:17 PDT), after the sportsdataverse NHL
+# releases (play-by-play, schedules) update around 08:00 UTC.
+#
+# GitHub runs scheduled workflows best-effort: in Nov 2026 the 11:00 slot
+# started 8-13 hours late and on Dec 1 was dropped entirely. So: an
+# off-the-hour minute (top-of-hour slots are the most congested), plus two
+# backup slots. The `check` job skips a scheduled run when a refresh has
+# already been committed since today's 08:00 UTC data release, so backups
+# only do work when the earlier slot never ran. Manual runs always render.
 on:
   schedule:
-    - cron: '0 11 * * *'
+    - cron: '17 11 * * *'
+    - cron: '47 14 * * *'
+    - cron: '17 18 * * *'
   workflow_dispatch:
 
 permissions:
@@ -20,7 +27,31 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      skip: ${{ steps.guard.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Already refreshed today?
+        id: guard
+        run: |
+          set -euo pipefail
+          git fetch -q origin master
+          cutoff=$(date -u -d "$(date -u +%F) 08:00" +%s)
+          last=$(git log origin/master --grep='^Auto refresh site' -1 --format=%ct)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ -n "$last" ] && [ "$last" -ge "$cutoff" ]; then
+            echo "Refresh already committed today ($(date -u -d @"$last")) - skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
   render:
+    needs: check
+    if: needs.check.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
