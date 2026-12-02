@@ -119,9 +119,12 @@ pct_column <- function(maxWidth = 80, class = NULL, color = playoff_pct_color, .
   )
 }
 
+# East then West, so each conference's divisions sit together.
+table_div_order <- c("Atlantic", "Metropolitan", "Central", "Pacific")
+
 sim_df <- odds %>%
   left_join(select(pred$ratings, team, rating), by = "team") %>%
-  arrange(division, desc(proj_pts)) %>%
+  arrange(match(division, table_div_order), desc(proj_pts)) %>%
   select(team = team_common_name, team_name, team_logo, group = division, pts,
          proj_pts, rating,
          make_playoffs, win_div, presidents, win_conf, win_cup,
@@ -158,8 +161,11 @@ jsonlite::write_json(
     "Thru games as of {thru_label} | {format(n_sims, big.mark = ',')} simulated seasons"))),
   "data/nhl_simulations_meta.json", auto_unbox = TRUE, pretty = TRUE)
 
+# Division is passed as its position in table_div_order (and shown as the
+# name), so sorting the column keeps the East/West order, not alphabetical.
 sim_table <- reactable(
-  select(sim_df, -team_logo, -team_name, -pts),
+  select(sim_df, -team_logo, -team_name, -pts) %>%
+    mutate(group = match(group, table_div_order)),
   pagination = FALSE,
   defaultSorted = list(group = "asc", proj_pts = "desc"),
   defaultSortOrder = "desc",
@@ -183,7 +189,8 @@ sim_table <- reactable(
       }
     ),
     group = colDef(name = "Division", defaultSortOrder = "asc", align = "center",
-                   minWidth = 130, class = "cell group"),
+                   minWidth = 130, class = "cell group",
+                   cell = function(value) table_div_order[value]),
     proj_pts = colDef(name = "Proj. PTS", align = "center", maxWidth = 80,
                       format = colFormat(digits = 0), class = "cell number"),
     rating = colDef(name = "Rating", align = "center", maxWidth = 80,
