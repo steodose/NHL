@@ -945,3 +945,36 @@ snapshot_utc,event_id,commence_time,home_team,away_team,bookmaker,home_price,awa
 2026-12-08T06:19:01Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:00:00Z,San Jose Sharks,Seattle Kraken,betrivers,-136,114
 2026-12-08T06:19:01Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:00:00Z,San Jose Sharks,Seattle Kraken,bovada,-133,112
 2026-12-08T06:19:01Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:00:00Z,San Jose Sharks,Seattle Kraken,mybookieag,-129,105
+2026-12-09T01:56:49Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:10:00Z,San Jose Sharks,Seattle Kraken,fanduel,-142,118
+2026-12-09T01:56:49Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:10:00Z,San Jose Sharks,Seattle Kraken,betonlineag,-143,126
+2026-12-09T01:56:49Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:10:00Z,San Jose Sharks,Seattle Kraken,lowvig,-143,126
+2026-12-09T01:56:49Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:10:00Z,San Jose Sharks,Seattle Kraken,betus,-145,125
+2026-12-09T01:56:49Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:10:00Z,San Jose Sharks,Seattle Kraken,draftkings,-142,120
+2026-12-09T01:56:49Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:10:00Z,San Jose Sharks,Seattle Kraken,betmgm,-145,120
+2026-12-09T01:56:49Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:10:00Z,San Jose Sharks,Seattle Kraken,betrivers,-141,118
+2026-12-09T01:56:49Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:10:00Z,San Jose Sharks,Seattle Kraken,bovada,-142,122
+2026-12-09T01:56:49Z,5a63a7925601135e1eca6f91ec27cda6,2026-12-09T03:10:00Z,San Jose Sharks,Seattle Kraken,mybookieag,-143,117
+2026-12-09T01:56:49Z,1d1338a5a4c07d81b0447543512eebc0,2026-12-10T00:10:00Z,New Jersey Devils,Detroit Red Wings,draftkings,-218,180
+2026-12-09T01:56:49Z,1d1338a5a4c07d81b0447543512eebc0,2026-12-10T00:10:00Z,New Jersey Devils,Detroit Red Wings,betus,-210,180
+2026-12-09T01:56:49Z,1d1338a5a4c07d81b0447543512eebc0,2026-12-10T00:10:00Z,New Jersey Devils,Detroit Red Wings,betonlineag,-210,183
+2026-12-09T01:56:49Z,1d1338a5a4c07d81b0447543512eebc0,2026-12-10T00:10:00Z,New Jersey Devils,Detroit Red Wings,lowvig,-210,183
+2026-12-09T01:56:49Z,1d1338a5a4c07d81b0447543512eebc0,2026-12-10T00:10:00Z,New Jersey Devils,Detroit Red Wings,betmgm,-220,180
+2026-12-09T01:56:49Z,1d1338a5a4c07d81b0447543512eebc0,2026-12-10T00:10:00Z,New Jersey Devils,Detroit Red Wings,fanduel,-225,184
+2026-12-09T01:56:49Z,1d1338a5a4c07d81b0447543512eebc0,2026-12-10T00:10:00Z,New Jersey Devils,Detroit Red Wings,betrivers,-220,180
+2026-12-09T01:56:49Z,1d1338a5a4c07d81b0447543512eebc0,2026-12-10T00:10:00Z,New Jersey Devils,Detroit Red Wings,bovada,-220,180
+2026-12-09T01:56:49Z,7d0518c089c23ed9ebc53e6595221fd4,2026-12-10T00:40:00Z,Dallas Stars,Toronto Maple Leafs,draftkings,-198,164
+2026-12-09T01:56:49Z,7d0518c089c23ed9ebc53e6595221fd4,2026-12-10T00:40:00Z,Dallas Stars,Toronto Maple Leafs,betus,-180,155
+2026-12-09T01:56:49Z,7d0518c089c23ed9ebc53e6595221fd4,2026-12-10T00:40:00Z,Dallas Stars,Toronto Maple Leafs,betonlineag,-182,160
+2026-12-09T01:56:49Z,7d0518c089c23ed9ebc53e6595221fd4,2026-12-10T00:40:00Z,Dallas Stars,Toronto Maple Leafs,lowvig,-182,160
+2026-12-09T01:56:49Z,7d0518c089c23ed9ebc53e6595221fd4,2026-12-10T00:40:00Z,Dallas Stars,Toronto Maple Leafs,betmgm,-200,165
+2026-12-09T01:56:49Z,7d0518c089c23ed9ebc53e6595221fd4,2026-12-10T00:40:00Z,Dallas Stars,Toronto Maple Leafs,betrivers,-200,165
+2026-12-09T01:56:49Z,7d0518c089c23ed9ebc53e6595221fd4,2026-12-10T00:40:00Z,Dallas Stars,Toronto Maple Leafs,fanduel,-194,160
+2026-12-09T01:56:49Z,7d0518c089c23ed9ebc53e6595221fd4,2026-12-10T00:40:00Z,Dallas Stars,Toronto Maple Leafs,bovada,-183,158
+2026-12-09T01:56:49Z,9d1fd3f54c81ab258ef6e2ffb752b346,2026-12-10T02:40:00Z,Los Angeles Kings,San Jose Sharks,draftkings,-205,170
+2026-12-09T01:56:49Z,9d1fd3f54c81ab258ef6e2ffb752b346,2026-12-10T02:40:00Z,Los Angeles Kings,San Jose Sharks,betus,-200,170
+2026-12-09T01:56:49Z,9d1fd3f54c81ab258ef6e2ffb752b346,2026-12-10T02:40:00Z,Los Angeles Kings,San Jose Sharks,betonlineag,-200,175
+2026-12-09T01:56:49Z,9d1fd3f54c81ab258ef6e2ffb752b346,2026-12-10T02:40:00Z,Los Angeles Kings,San Jose Sharks,lowvig,-200,175
+2026-12-09T01:56:49Z,9d1fd3f54c81ab258ef6e2ffb752b346,2026-12-10T02:40:00Z,Los Angeles Kings,San Jose Sharks,betmgm,-210,170
+2026-12-09T01:56:49Z,9d1fd3f54c81ab258ef6e2ffb752b346,2026-12-10T02:40:00Z,Los Angeles Kings,San Jose Sharks,betrivers,-200,165
+2026-12-09T01:56:49Z,9d1fd3f54c81ab258ef6e2ffb752b346,2026-12-10T02:40:00Z,Los Angeles Kings,San Jose Sharks,fanduel,-210,172
+2026-12-09T01:56:49Z,9d1fd3f54c81ab258ef6e2ffb752b346,2026-12-10T02:40:00Z,Los Angeles Kings,San Jose Sharks,bovada,-200,170
