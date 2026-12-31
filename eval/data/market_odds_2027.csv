@@ -3869,3 +3869,65 @@ snapshot_utc,event_id,commence_time,home_team,away_team,bookmaker,home_price,awa
 2026-12-31T00:11:08Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,fanduel,-152,126
 2026-12-31T00:11:08Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,bovada,-160,135
 2026-12-31T00:11:08Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,mybookieag,-155,126
+2026-12-31T21:57:45Z,91d9b5450820012394d4b3a0bd87590e,2026-12-31T23:10:00Z,Utah Mammoth,Colorado Avalanche,draftkings,114,-135
+2026-12-31T21:57:45Z,91d9b5450820012394d4b3a0bd87590e,2026-12-31T23:10:00Z,Utah Mammoth,Colorado Avalanche,lowvig,116,-132
+2026-12-31T21:57:45Z,91d9b5450820012394d4b3a0bd87590e,2026-12-31T23:10:00Z,Utah Mammoth,Colorado Avalanche,betonlineag,116,-132
+2026-12-31T21:57:45Z,91d9b5450820012394d4b3a0bd87590e,2026-12-31T23:10:00Z,Utah Mammoth,Colorado Avalanche,betus,115,-135
+2026-12-31T21:57:45Z,91d9b5450820012394d4b3a0bd87590e,2026-12-31T23:10:00Z,Utah Mammoth,Colorado Avalanche,fanduel,110,-132
+2026-12-31T21:57:45Z,91d9b5450820012394d4b3a0bd87590e,2026-12-31T23:10:00Z,Utah Mammoth,Colorado Avalanche,betrivers,114,-134
+2026-12-31T21:57:45Z,91d9b5450820012394d4b3a0bd87590e,2026-12-31T23:10:00Z,Utah Mammoth,Colorado Avalanche,betmgm,115,-135
+2026-12-31T21:57:45Z,91d9b5450820012394d4b3a0bd87590e,2026-12-31T23:10:00Z,Utah Mammoth,Colorado Avalanche,bovada,117,-137
+2026-12-31T21:57:45Z,91d9b5450820012394d4b3a0bd87590e,2026-12-31T23:10:00Z,Utah Mammoth,Colorado Avalanche,mybookieag,109,-133
+2026-12-31T21:57:45Z,beeb3b029b1b138857f81fde05503439,2027-01-01T01:10:00Z,Calgary Flames,Winnipeg Jets,draftkings,114,-135
+2026-12-31T21:57:45Z,beeb3b029b1b138857f81fde05503439,2027-01-01T01:10:00Z,Calgary Flames,Winnipeg Jets,lowvig,123,-140
+2026-12-31T21:57:45Z,beeb3b029b1b138857f81fde05503439,2027-01-01T01:10:00Z,Calgary Flames,Winnipeg Jets,betonlineag,123,-140
+2026-12-31T21:57:45Z,beeb3b029b1b138857f81fde05503439,2027-01-01T01:10:00Z,Calgary Flames,Winnipeg Jets,betus,120,-140
+2026-12-31T21:57:45Z,beeb3b029b1b138857f81fde05503439,2027-01-01T01:10:00Z,Calgary Flames,Winnipeg Jets,betrivers,112,-134
+2026-12-31T21:57:45Z,beeb3b029b1b138857f81fde05503439,2027-01-01T01:10:00Z,Calgary Flames,Winnipeg Jets,betmgm,115,-135
+2026-12-31T21:57:45Z,beeb3b029b1b138857f81fde05503439,2027-01-01T01:10:00Z,Calgary Flames,Winnipeg Jets,fanduel,114,-137
+2026-12-31T21:57:45Z,beeb3b029b1b138857f81fde05503439,2027-01-01T01:10:00Z,Calgary Flames,Winnipeg Jets,bovada,117,-137
+2026-12-31T21:57:45Z,beeb3b029b1b138857f81fde05503439,2027-01-01T01:10:00Z,Calgary Flames,Winnipeg Jets,mybookieag,111,-136
+2026-12-31T21:57:45Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,draftkings,-135,114
+2026-12-31T21:57:45Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,lowvig,-133,117
+2026-12-31T21:57:45Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,betonlineag,-133,117
+2026-12-31T21:57:45Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,betus,-135,115
+2026-12-31T21:57:45Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,betrivers,-141,120
+2026-12-31T21:57:45Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,betmgm,-135,115
+2026-12-31T21:57:45Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,fanduel,-137,114
+2026-12-31T21:57:45Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,bovada,-137,117
+2026-12-31T21:57:45Z,a2c4b2d6dca9176a28784f7708b9082d,2027-01-01T02:10:00Z,Dallas Stars,New York Rangers,mybookieag,-135,110
+2026-12-31T21:57:45Z,f40f7bd395573df6789eb2a286f9ea4f,2027-01-01T19:10:00Z,Nashville Predators,Florida Panthers,draftkings,105,-125
+2026-12-31T21:57:45Z,f40f7bd395573df6789eb2a286f9ea4f,2027-01-01T19:10:00Z,Nashville Predators,Florida Panthers,betonlineag,108,-122
+2026-12-31T21:57:45Z,f40f7bd395573df6789eb2a286f9ea4f,2027-01-01T19:10:00Z,Nashville Predators,Florida Panthers,lowvig,108,-122
+2026-12-31T21:57:45Z,f40f7bd395573df6789eb2a286f9ea4f,2027-01-01T19:10:00Z,Nashville Predators,Florida Panthers,betus,100,-120
+2026-12-31T21:57:45Z,f40f7bd395573df6789eb2a286f9ea4f,2027-01-01T19:10:00Z,Nashville Predators,Florida Panthers,betrivers,112,-134
+2026-12-31T21:57:45Z,f40f7bd395573df6789eb2a286f9ea4f,2027-01-01T19:10:00Z,Nashville Predators,Florida Panthers,fanduel,114,-137
+2026-12-31T21:57:45Z,f40f7bd395573df6789eb2a286f9ea4f,2027-01-01T19:10:00Z,Nashville Predators,Florida Panthers,betmgm,105,-130
+2026-12-31T21:57:45Z,b602c18b40d6e46d9e9b4f1dff9b4d03,2027-01-01T20:10:00Z,Chicago Blackhawks,Boston Bruins,draftkings,130,-155
+2026-12-31T21:57:45Z,b602c18b40d6e46d9e9b4f1dff9b4d03,2027-01-01T20:10:00Z,Chicago Blackhawks,Boston Bruins,betonlineag,132,-150
+2026-12-31T21:57:45Z,b602c18b40d6e46d9e9b4f1dff9b4d03,2027-01-01T20:10:00Z,Chicago Blackhawks,Boston Bruins,lowvig,132,-150
+2026-12-31T21:57:45Z,b602c18b40d6e46d9e9b4f1dff9b4d03,2027-01-01T20:10:00Z,Chicago Blackhawks,Boston Bruins,betus,129,-150
+2026-12-31T21:57:45Z,b602c18b40d6e46d9e9b4f1dff9b4d03,2027-01-01T20:10:00Z,Chicago Blackhawks,Boston Bruins,betrivers,130,-155
+2026-12-31T21:57:45Z,b602c18b40d6e46d9e9b4f1dff9b4d03,2027-01-01T20:10:00Z,Chicago Blackhawks,Boston Bruins,fanduel,128,-154
+2026-12-31T21:57:45Z,b602c18b40d6e46d9e9b4f1dff9b4d03,2027-01-01T20:10:00Z,Chicago Blackhawks,Boston Bruins,betmgm,125,-155
+2026-12-31T21:57:45Z,5ee4c90ae3b0e36645afdfc5b4e6ce29,2027-01-01T21:10:00Z,Anaheim Ducks,New Jersey Devils,draftkings,124,-148
+2026-12-31T21:57:45Z,5ee4c90ae3b0e36645afdfc5b4e6ce29,2027-01-01T21:10:00Z,Anaheim Ducks,New Jersey Devils,betonlineag,128,-145
+2026-12-31T21:57:45Z,5ee4c90ae3b0e36645afdfc5b4e6ce29,2027-01-01T21:10:00Z,Anaheim Ducks,New Jersey Devils,lowvig,128,-145
+2026-12-31T21:57:45Z,5ee4c90ae3b0e36645afdfc5b4e6ce29,2027-01-01T21:10:00Z,Anaheim Ducks,New Jersey Devils,betus,125,-145
+2026-12-31T21:57:45Z,5ee4c90ae3b0e36645afdfc5b4e6ce29,2027-01-01T21:10:00Z,Anaheim Ducks,New Jersey Devils,betrivers,120,-143
+2026-12-31T21:57:45Z,5ee4c90ae3b0e36645afdfc5b4e6ce29,2027-01-01T21:10:00Z,Anaheim Ducks,New Jersey Devils,fanduel,130,-156
+2026-12-31T21:57:45Z,5ee4c90ae3b0e36645afdfc5b4e6ce29,2027-01-01T21:10:00Z,Anaheim Ducks,New Jersey Devils,betmgm,125,-155
+2026-12-31T21:57:45Z,641e60c8f48f57a221fc315cb5330534,2027-01-01T21:10:00Z,San Jose Sharks,Philadelphia Flyers,draftkings,-108,-112
+2026-12-31T21:57:45Z,641e60c8f48f57a221fc315cb5330534,2027-01-01T21:10:00Z,San Jose Sharks,Philadelphia Flyers,lowvig,-102,-112
+2026-12-31T21:57:45Z,641e60c8f48f57a221fc315cb5330534,2027-01-01T21:10:00Z,San Jose Sharks,Philadelphia Flyers,betonlineag,-102,-112
+2026-12-31T21:57:45Z,641e60c8f48f57a221fc315cb5330534,2027-01-01T21:10:00Z,San Jose Sharks,Philadelphia Flyers,betus,-110,-110
+2026-12-31T21:57:45Z,641e60c8f48f57a221fc315cb5330534,2027-01-01T21:10:00Z,San Jose Sharks,Philadelphia Flyers,betrivers,-115,-104
+2026-12-31T21:57:45Z,641e60c8f48f57a221fc315cb5330534,2027-01-01T21:10:00Z,San Jose Sharks,Philadelphia Flyers,fanduel,-110,-110
+2026-12-31T21:57:45Z,641e60c8f48f57a221fc315cb5330534,2027-01-01T21:10:00Z,San Jose Sharks,Philadelphia Flyers,betmgm,-110,-110
+2026-12-31T21:57:45Z,ea45dd769f60f2e0e0770554f0f1d3fe,2027-01-01T23:10:00Z,Pittsburgh Penguins,Minnesota Wild,draftkings,160,-192
+2026-12-31T21:57:45Z,ea45dd769f60f2e0e0770554f0f1d3fe,2027-01-01T23:10:00Z,Pittsburgh Penguins,Minnesota Wild,betonlineag,166,-190
+2026-12-31T21:57:45Z,ea45dd769f60f2e0e0770554f0f1d3fe,2027-01-01T23:10:00Z,Pittsburgh Penguins,Minnesota Wild,lowvig,166,-190
+2026-12-31T21:57:45Z,ea45dd769f60f2e0e0770554f0f1d3fe,2027-01-01T23:10:00Z,Pittsburgh Penguins,Minnesota Wild,betus,163,-190
+2026-12-31T21:57:45Z,ea45dd769f60f2e0e0770554f0f1d3fe,2027-01-01T23:10:00Z,Pittsburgh Penguins,Minnesota Wild,betrivers,155,-186
+2026-12-31T21:57:45Z,ea45dd769f60f2e0e0770554f0f1d3fe,2027-01-01T23:10:00Z,Pittsburgh Penguins,Minnesota Wild,fanduel,180,-225
+2026-12-31T21:57:45Z,ea45dd769f60f2e0e0770554f0f1d3fe,2027-01-01T23:10:00Z,Pittsburgh Penguins,Minnesota Wild,betmgm,170,-210
